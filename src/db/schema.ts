@@ -7,4 +7,12 @@ export const categories = pgTable("categories", {
     createdAt: timestamp("created_at").defaultNow(),
 });
 
-// ZAHTEV 4: tabela recipes
+// recepti – svaki recept pripada jednoj kategoriji
+export const recipes = pgTable("recipes", {
+    id: uuid().primaryKey().defaultRandom(),
+    title: varchar({ length: 150 }).notNull(),
+    minutes: integer().notNull(),
+    vegan: boolean().default(false).notNull(),
+    categoryId: uuid("category_id").references(() => categories.id).notNull(),
+    createdAt: timestamp("created_at").defaultNow(),
+});
