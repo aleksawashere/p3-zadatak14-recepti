@@ -19,22 +19,23 @@ export default function RecipeForm({ categories, onCreated }: Props) {
         e.preventDefault();
         setError("");
 
+        // ZAHTEV 8: poslati POST sa title, minutes (kao broj), vegan i categoryId
         const res = await fetch("/api/recipes", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ title, minutes: Number(minutes), vegan, categoryId }),
         });
 
+        // ZAHTEV 8: neuspeh, upisati poruku iz odgovora u error
         if (!res.ok) {
             const data = await res.json();
             setError(data.error);
             return;
         }
 
+        // ZAHTEV 8: uspeh, isprazniti naziv i vreme i pozvati onCreated
         setTitle("");
         setMinutes("");
-        setVegan(false);
-        setCategoryId("");
         onCreated();
     };
 

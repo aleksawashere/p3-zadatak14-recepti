@@ -12,6 +12,7 @@ import http.cookiejar, json, os, re, subprocess, sys, urllib.error, urllib.reque
 U = sys.argv[1]
 IME = "Recepti: pretraga i dodavanje"; APLIKACIJA = REPO = BAZA = "recepti"; PORT = 8080; BUILD = True; DOKAZ = False; POCETNA = "/api/categories"
 K1, K2 = "00000000-0000-0000-0000-000000000301", "00000000-0000-0000-0000-000000000302"; NEMA = "00000000-0000-0000-0000-000000000fff"
+FETCH = r"fetch\(\s*[\"'`]/api/recipes"
 def ciscenje(): sql("DELETE FROM recipes WHERE title LIKE 'Provera%'")
 def next_js():
     k = kolone("recipes")
@@ -34,9 +35,9 @@ def next_js():
     ok(5, 1, [i["title"] for i in g(f"?categoryId={K1}")] == ["Provera pasta"], "GET: filter categoryId")
     ok(5, 1, [i["title"] for i in g("?q=PROVERA%20GRCKA")] == ["Provera Grcka salata"], "GET: pretraga q, bez razlike velikih i malih slova")
     f = "src/components/RecipesClient.tsx"; t = citaj(f)
-    ok(7, 1, klijentska(f, "useEffect", "useState", r"/api/recipes"), "RecipesClient: useEffect, useState i /api/recipes")
-    ok(7, 1, re.search(r"\bq\b", t) and "categoryId" in t and re.search(r"\}\s*,\s*\[\s*\w+\s*,\s*\w+", t), "lista se učitava kada se promeni pretraga ili kategorija")
-    ok(7, .5, "Sve kategorije" in strana("/"), "izbor kategorije sa opcijom Sve kategorije")
+    ok(7, 1, klijentska(f, "useEffect", "useState", FETCH), "RecipesClient: useEffect, useState i /api/recipes")
+    ok(7, 1, re.search(FETCH, t) and re.search(r"\bq\b", t) and "categoryId" in t and re.search(r"\}\s*,\s*\[\s*\w+\s*,\s*\w+", t), "lista se učitava kada se promeni pretraga ili kategorija")
+    ok(7, .5, re.search(FETCH, t) and "Sve kategorije" in strana("/"), "izbor kategorije sa opcijom Sve kategorije")
     ok(7, .5, "Nema recepata." in t, "tekst Nema recepata.")
     c = citaj("src/components/RecipeCard.tsx")
     ok(8, 1, all(i in c for i in ("title", "minutes", "vegan", "category", "min", "Vegan")) and "<RecipeCard" in t, "RecipeCard: naziv, kategorija, minuti i oznaka Vegan")
@@ -108,7 +109,7 @@ ok(2, .25, "env/web.env" in sirovo and "env/database.env" in sirovo and "env_fil
 mr = [k for k, v in c.get("networks", {}).items() if (v or {}).get("name") == f"{U}-mreza"]
 ok(2, .5, bool(mr) and re.search(rf"name:\s*[\"']?{U}-mreza", sirovo) and all(mr[0] in (x.get("networks") or {}) for x in (w, b)), f"mreža sa eksplicitnim imenom {U}-mreza na oba servisa")
 mw, mb = meta(w), meta(b)
-ok(2, .25, mw.get("/app", {}).get("type") == "bind" and "/app/node_modules" in mw and "/app/.next" in mw, "volumeni servisa web")
+ok(2, .25, c.get("name") == f"{U}-{APLIKACIJA}" and mw.get("/app", {}).get("type") == "bind" and "/app/node_modules" in mw and "/app/.next" in mw, "volumeni servisa web")
 ok(2, .25, mb.get("/var/lib/postgresql/data", {}).get("source") == f"{U}-pgdata", f"volumen {U}-pgdata")
 z = (w.get("depends_on") or {}).get("database") or {}
 ok(2, .5, "pg_isready" in " ".join(map(str, (b.get("healthcheck") or {}).get("test") or [])) and z.get("condition") == "service_healthy", "provera baze i čekanje da baza bude zdrava")

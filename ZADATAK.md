@@ -17,7 +17,7 @@ Vežba za P3: Docker 5, Next.js 15, Git 5 · Vreme za izradu: 60 minuta
    2. Port na lokalnoj mašini: 8080
    3. Kategorije već rade. Početna stranica prikazuje komponentu RecipesClient i prosleđuje joj kategorije.
    4. Adresa API_URL ostaje localhost:3000, jer se koristi unutar kontejnera. Tipovi su u `src/shared/types.ts`.
-5. **NAPOMENE:** Ako aplikacija nije pokrenuta u trenutku provere, zahtevi 4–8 nose 0 poena.
+5. **NAPOMENE:** Kod se **samo dopisuje** ispod komentara ZAHTEV n. Jedino se **xx00000000** zamenjuje svojim username-om. Ako aplikacija nije pokrenuta u trenutku provere, zahtevi 4–8 nose 0 poena.
 6. **Uspešno urađen zadatak će imati: 1 imidž, 2 kontejnera, 1 imenovani volumen i 1 mrežu**
 7. **Nakon završenog zadatka:**
    1. Pokrenuti skriptu checkit-recepti.sh komandom
@@ -33,27 +33,19 @@ Vežba za P3: Docker 5, Next.js 15, Git 5 · Vreme za izradu: 60 minuta
 
 ### Docker (5 poena)
 
-**Zahtev 1** (1 p.) Dopuniti **Dockerfile**: prvo paketi (package.json i package-lock.json), pa ostatak projekta. Dokumentovati port. Za pokretanje koristiti **npm run dev** (oblik niza).
+**Zahtev 1** (1 p.) Dopuniti **Dockerfile**: instalirati pakete, dokumentovati port aplikacije i pokrenuti **npm run dev** (oblik niza).
 
-**Zahtev 2** (3 p.) Kreirati **compose.yaml**. Naziv aplikacije je **username-recepti**, a servisi su web i database.
+**Zahtev 2** (3 p.) Dopuniti **compose.yaml**.
 
-1. Servis **web**:
-   1. imidž **username-web** iz Dockerfile-a, kontejner **username-app**
-   2. env fajl `./env/web.env`, port iz preduslova
-   3. volumeni: projekat na `/app`, i posebno `/app/node_modules` i `/app/.next`
-   4. pokreće se tek kada je baza **zdrava**
-2. Servis **database**:
-   1. imidž **postgres:17**, kontejner **username-baza**, env fajl `./env/database.env`
-   2. volumen username-pgdata:/var/lib/postgresql/data
-   3. provera: pg_isready -U student -d recepti
-3. Oba servisa su na mreži čiji je naziv eksplicitno definisan u formatu **username-mreza**.
-4. U `env/web.env` (DATABASE_URL) za host postaviti ime kontejnera baze.
+1. Umesto **xx00000000** svuda upisati svoj username, i u `compose.yaml` i u `env/web.env`.
+2. Servis **web**: env fajl `./env/web.env` i port iz preduslova. Pokreće se tek kada je baza **zdrava**.
+3. Servis **database**: volumen **username-pgdata** na `/var/lib/postgresql/data`. Deklarisati ga na dnu fajla.
 
 **Zahtev 3** (1 p.) Pokrenuti aplikaciju Docker Compose-om u **detached** modu. U kontejneru web izvršiti npm skripte **db:migrate** i **db:seed**.
 
 ### Next.js (15 poena)
 
-**Zahtev 4** (3 p.) U `src/db/schema.ts` kreirati tabelu **recipes**, pa generisati i primeniti migraciju.
+**Zahtev 4** (3 p.) U `src/db/schema.ts` dopuniti tabelu **recipes**, pa generisati i primeniti migraciju.
 
 | Polje | Kolona | Tip i pravila |
 |---|---|---|
@@ -64,12 +56,12 @@ Vežba za P3: Docker 5, Next.js 15, Git 5 · Vreme za izradu: 60 minuta
 | categoryId | category_id | uuid, obavezno, spoljni ključ ka categories |
 | createdAt | created_at | datum i vreme, podrazumevano trenutno vreme |
 
-**Zahtev 5** (3 p.) Kreirati **GET /api/recipes** (`src/app/api/recipes/route.ts`).
+**Zahtev 5** (3 p.) Dopuniti **GET /api/recipes** (`src/app/api/recipes/route.ts`).
 
 1. Vraća recepte sortirane po nazivu, sa poljima id, title, minutes, vegan i category (**ime** kategorije).
 2. Parametar **?categoryId=** vraća samo recepte te kategorije, a **?q=** samo one čiji naziv sadrži taj tekst (bez razlike velikih i malih slova, npr. **ilike**).
 
-**Zahtev 6** (3 p.) U istom fajlu kreirati **POST**, koji prima title, minutes, vegan i categoryId.
+**Zahtev 6** (3 p.) U istom fajlu dopuniti **POST**, koji prima title, minutes, vegan i categoryId.
 
 1. Naziv je prazan, vreme nije pozitivan ceo broj ili kategorija nije zadata: **400** i poruka u polju error.
 2. Kategorija ne postoji: **404** i { error: "Kategorija ne postoji" }.
@@ -81,7 +73,7 @@ Vežba za P3: Docker 5, Next.js 15, Git 5 · Vreme za izradu: 60 minuta
 2. Lista se ponovo učitava sa /api/recipes kada se promeni pretraga ili kategorija, sa parametrima q i categoryId.
 3. Ako recepata nema, prikazati **Nema recepata.**
 
-**Zahtev 8** (3 p.) Kreirati komponente u `src/components`:
+**Zahtev 8** (3 p.) Dopuniti komponente u `src/components`:
 
 1. **RecipeCard** (title, minutes, vegan, category): naziv, kategorija, vreme u obliku **25 min** i oznaka **Vegan** samo za veganske recepte. RecipesClient njome prikazuje svaki recept.
 2. **RecipeForm** (categories, onCreated): forma sa dugmetom **Dodaj recept**. Šalje POST. Neuspeh: prikazuje error. Uspeh: prazni polja i poziva onCreated(), pa se lista ponovo učitava.
