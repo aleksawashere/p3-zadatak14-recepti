@@ -7,4 +7,8 @@ export const categories = pgTable("categories", {
     createdAt: timestamp("created_at").defaultNow(),
 });
 
-// ZAHTEV 4: tabela recipes
+// recipes: tabela za zahtev 4
+export const recipes = pgTable("recipes", {
+    id: uuid().primaryKey().defaultRandom(),
+    // ZAHTEV 4: kolone title, minutes, vegan, categoryId i createdAt
+});
